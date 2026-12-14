@@ -77,34 +77,34 @@ Korean reaction captions appear exactly when something happens: flipping inside 
 
 [**Download Sceneit for Mac (.zip)**](https://github.com/penguin-in-forest/Sceneit/releases/download/v0.1.0-macos.3/Sceneit-macos-arm64.zip): Apple Silicon, macOS 14 or later.
 
-Unzip and double-click `Sceneit.app` to open the browser editor. The editor menus are in Korean, so the steps below include the labels you'll see.
+Unzip and double-click `Sceneit.app` to open the browser editor. The editor follows your browser language (English or Korean); switch any time with the language button in the top bar.
 
-1. Choose **로그인 없이 샘플 편집해 보기** to open a sample with cuts and captions. No account or API key needed.
-2. Adjust the timeline if you like, then choose **편집 저장** to save.
-3. Choose **좋아요, 영상 뽑기** to render, then **MP4 받기** to download your 1080 × 1920 MP4.
+1. Choose **Try a sample, no sign-in** to open a sample with cuts and captions. No account or API key needed.
+2. Adjust the timeline if you like, then choose **Save edits**.
+3. Choose **Looks good, render video** to render, then **Download MP4** to get your 1080 × 1920 MP4.
 
 ## Edit your own footage
 
 ### 1. Connect a model
 
-Open **모델 선택** in the top bar and choose a connection.
+Open **Choose model** in the top bar and choose a connection.
 
 | Connection | Setup |
 | --- | --- |
-| **ChatGPT** | Sign in through the local Codex CLI and select **모델 사용**. |
-| **Claude** | Sign in through the local Claude Code CLI and select **모델 사용**. |
-| **API** | Paste a key and select **API 키 적용**. Sceneit selects a default model that can process images. If the key format is ambiguous, choose the issuing provider. |
+| **ChatGPT** | Sign in through the local Codex CLI and select **Use model**. |
+| **Claude** | Sign in through the local Claude Code CLI and select **Use model**. |
+| **API** | Paste a key and select **Apply API key**. Sceneit selects a default model that can process images. If the key format is ambiguous, choose the issuing provider. |
 
 You can start CLI installation and sign-in from the connection menu. For API keys, Sceneit checks validity and model access on your first editing request. Keys entered in the editor are cleared when the app quits.
 
 ### 2. Make a short
 
-1. Choose **새 프로젝트**, add a gameplay recording, and describe the scene in one line, e.g. *“A Chihuahua tests three squishy floors in a Roblox obby.”*
-2. Under **편집 옵션**, choose `roblox_en` for English captions or `roblox_ko` for Korean. Let the preset pick the format, or choose one yourself.
-3. Choose **시작** to generate cuts. Review the timeline, then choose **좋아요, 자막 넣기** to add captions. Use **자막 위치** to drag captions in the preview and **편집 저장** to save manual timeline edits.
-4. Render and download the MP4. If rendering fails, **렌더링 다시 시도** retries with the saved cuts and captions.
+1. Choose **New project**, add a gameplay recording, and describe the scene in one line, e.g. *“A Chihuahua tests three squishy floors in a Roblox obby.”*
+2. Under **Editing options**, choose `roblox_en` for English captions or `roblox_ko` for Korean. Let the preset pick the format, or choose one yourself.
+3. Choose **Start** to generate cuts. Review the timeline, then choose **Looks good, add captions**. Use **Caption position** to drag captions in the preview and **Save edits** to keep manual timeline edits.
+4. Render and download the MP4. If rendering fails, **Retry render** tries again with the saved cuts and captions.
 
-During caption editing, **따라가는 반응 자막** adds a short reaction caption that follows a point in the video.
+During caption editing, **Tracking reaction caption** adds a short reaction caption that follows a point in the video.
 
 <details>
 <summary>Privacy, cost, and where files are stored</summary>
