@@ -146,6 +146,7 @@ button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px
   <select id="proj" aria-label="프로젝트"></select>
   <button class="btn" id="newBtn" type="button">+ 새 프로젝트</button>
   <span class="spacer"></span>
+  <button class="btn" id="langBtn" type="button" data-i18n="off"></button>
   <button class="btn model-chip" id="topConnect" type="button" popovertarget="modelMenu" aria-haspopup="dialog" aria-controls="modelMenu">모델 선택 ▾</button>
 </header>
 <div id="offline" role="status" hidden>Sceneit 앱에 연결할 수 없어요. Mac에서 Sceneit을 열고 ‘편집 화면 열기’를 눌러 주세요.</div>
@@ -182,7 +183,7 @@ button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px
     <form class="form" id="form" hidden>
       <h2>새 프로젝트</h2>
       <button class="btn" id="sampleBtn" type="button">로그인 없이 샘플 편집해 보기</button>
-      <button class="drop" id="drop" type="button">원본 영상을 끌어다 놓거나 눌러서 고르세요<span class="files" id="files"></span></button>
+      <button class="drop" id="drop" type="button">원본 영상을 끌어다 놓거나 눌러서 고르세요<span class="files" id="files" data-i18n="off"></span></button>
       <input type="file" id="file" accept="video/*,.mov,.mp4,.m4v" multiple hidden>
       <label>이름<input type="text" id="fname" placeholder="예: 한강 자전거"></label>
       <label>상황 한 줄<textarea id="fsit" placeholder="주말에 친구들과 한강에서 자전거를 탔다 (자막 문구를 직접 적어도 돼요)"></textarea></label>
@@ -256,6 +257,377 @@ button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px
 </dialog>
 
 <script>
+// UI language. Korean is the source text; in English mode every Korean UI string is translated as it is drawn.
+// Choose with ?lang=en|ko or the language button. The choice is remembered; otherwise the browser language decides.
+const LANG = (() => {
+  const q = new URLSearchParams(location.search).get("lang");
+  let saved = null;
+  try {
+    if (q === "en" || q === "ko") localStorage.setItem("sceneit.lang", q);
+    saved = localStorage.getItem("sceneit.lang");
+  } catch {}
+  if (q === "en" || q === "ko") return q;
+  if (saved === "en" || saved === "ko") return saved;
+  return (navigator.language || "").toLowerCase().startsWith("ko") ? "ko" : "en";
+})();
+document.documentElement.lang = LANG;
+
+// Exact strings (trimmed).
+const EN = {
+  // Top bar and layout
+  "프로젝트": "Project",
+  "+ 새 프로젝트": "+ New project",
+  "모델 선택 ▾": "Choose model ▾",
+  "모델 선택": "Choose model",
+  "Sceneit 앱에 연결할 수 없어요. Mac에서 Sceneit을 열고 ‘편집 화면 열기’를 눌러 주세요.": "Can't reach the Sceneit app. Open Sceneit on your Mac and choose ‘Open Editor’.",
+  "미리보기": "Preview",
+  "타임라인": "Timeline",
+  "완성 영상": "Final video",
+  "자막 위치": "Caption position",
+  "위치 편집 닫기": "Close position editor",
+  "타임라인 편집": "Edit timeline",
+  "미리보기로": "Back to preview",
+  "재생 최적화": "Optimize playback",
+  "편집 저장": "Save edits",
+  "편집 저장 ●": "Save edits ●",
+  "FilmCraft 편집 화면": "FilmCraft editor",
+  "자막 위치 편집": "Caption position editor",
+  "자막을 드래그하세요. 키보드는 방향키로 이동하고 Enter로 저장해요.": "Drag captions to move them. With a keyboard, use the arrow keys and press Enter to save.",
+  "자막 위치 저장 중…": "Saving caption positions…",
+  "현재 영상 장면": "Current video frame",
+  "1 컷 편집": "1 Cuts",
+  "2 자막": "2 Captions",
+  "3 완성": "3 Done",
+  // New project form
+  "새 프로젝트": "New project",
+  "로그인 없이 샘플 편집해 보기": "Try a sample, no sign-in",
+  "원본 영상을 끌어다 놓거나 눌러서 고르세요": "Drop a gameplay recording here or click to choose",
+  "이름": "Name",
+  "예: 한강 자전거": "e.g. Chihuahua obby",
+  "상황 한 줄": "Describe the scene in one line",
+  "주말에 친구들과 한강에서 자전거를 탔다 (자막 문구를 직접 적어도 돼요)": "A Chihuahua tests three squishy floors in a Roblox obby (you can also write caption lines yourself)",
+  "편집 옵션": "Editing options",
+  "프리셋": "Preset",
+  "기본": "Default",
+  "자막 스타일": "Caption style",
+  "자동 (AI가 고름)": "Auto (AI picks)",
+  "편집 형식": "Format",
+  "컷 방식": "Cut style",
+  "원본 흐름 유지": "Keep original flow",
+  "짧은 컷": "Short cuts",
+  "짧은 컷으로 재구성": "Rebuild with short cuts",
+  "10~20초마다 장면 전환": "Scene change every 10–20 s",
+  "흐름대로 3~8초마다": "Follow the flow, every 3–8 s",
+  "화면": "Layout",
+  "자동": "Auto",
+  "세로로 꽉 채움": "Fill vertical frame",
+  "꽉 채움": "Fill",
+  "가운데 + 흐린 배경": "Centered + blurred background",
+  "가운데+흐린 배경": "Centered + blurred background",
+  "가운데 + 검은 여백": "Centered + black bars",
+  "가운데+검은 여백": "Centered + black bars",
+  "목표 길이(초)": "Target length (s)",
+  "시작": "Start",
+  "시작하는 중": "Starting",
+  "원본 영상을 골라 주세요": "Choose a gameplay recording.",
+  "이름을 적어 주세요": "Enter a name.",
+  "상황을 한 줄 적어 주세요": "Describe the scene in one line.",
+  "편집에 사용할 모델을 먼저 골라 주세요.": "Choose a model for editing first.",
+  "AI를 연결한 뒤 시작을 다시 눌러 주세요.": "Connect an AI model, then choose Start again.",
+  "샘플 편집기를 여는 중…": "Opening the sample editor…",
+  "업로드 실패": "Upload failed",
+  "프로젝트 고르기": "Choose a project",
+  // Presets, formats, caption styles
+  "로블록스 영어 릴스. 조회수 높은 영어 계정 10곳·119개 릴스의 자막 밀도와 실제 문장 조사(2026-12) 반영": "English Roblox reels, based on 119 reels from 10 high-view accounts",
+  "로블록스 한국어 릴스. 2026-11 인스타 릴스 조사(같은 계정 안 비교 26계정·369개) 반영": "Korean Roblox reels, based on 369 reels from 26 accounts",
+  "게임 소개": "Game intro",
+  "한 장면": "One moment",
+  "단계·비교·목록": "Steps / comparison / list",
+  "제작자 메시지": "Creator message",
+  "1인칭 이야기": "First-person story",
+  "귀여움": "Cute",
+  "박력": "Punchy",
+  "깔끔": "Clean",
+  "컷을 고를 때 영상 분위기에 맞는 스타일을 선택해요.": "Picks a style that fits the video's mood while choosing cuts.",
+  "모든 자막에 나눔고딕 Bold를 사용해요.": "Uses NanumGothic Bold for every caption.",
+  "귀여운 캐릭터, 촉감·힐링 맵, 소소하고 웃긴 일상, 아이·동물": "Cute characters, cozy or tactile maps, small funny moments, kids and animals",
+  "대결·승부·역전, 빠른 액션, 도전과 실패, 강한 반응이 중심": "Battles and comebacks, fast action, challenges and fails, big reactions",
+  "공략·팁·정보 전달, 설명이 많고 차분한 영상": "Guides, tips, and calm videos with lots of explanation",
+  // Chat and actions
+  "메시지": "Message",
+  "보내기": "Send",
+  "좋아요, 자막 넣기 →": "Looks good, add captions →",
+  "좋아요, 영상 뽑기 →": "Looks good, render video →",
+  "렌더링 다시 시도": "Retry render",
+  "← 컷 다시": "← Redo cuts",
+  "따라가는 반응 자막": "Tracking reaction caption",
+  "MP4 받기": "Download MP4",
+  "다시 해 달라고 적어 보세요.": "Ask for another try.",
+  "컷에서 고칠 점을 말해 주세요.\n예) 앞에 흔들리는 부분 빼 줘 / 자전거 장면 더 길게": "Tell me what to change in the cuts.\ne.g. Drop the shaky start / Make the jump longer",
+  "자막에서 고칠 점을 말해 주세요.\n예) 첫 자막 문구 바꿔 줘 / 반말로 바꿔 줘": "Tell me what to change in the captions.\ne.g. Reword the first caption / Make it more casual",
+  "더 고칠 게 있으면 말해 주세요. 자막 단계에서 다시 고쳐요.": "Anything else to change? Edits go back to the caption step.",
+  "제목": "Title",
+  "반응": "Reaction",
+  "라벨": "Label",
+  "인스타 설명란": "Instagram caption",
+  "자동 검사 통과": "Passed automatic checks",
+  "자동 검사 통과 (한 번 다시 고침)": "Passed automatic checks (after one retry)",
+  "원본 미리보기": "Source preview",
+  "영상을 선택하면 여기에서 재생할 수 있어요.": "Choose a video to play it here.",
+  "filmcraft-cli가 없어요": "filmcraft-cli is missing",
+  "로 받은 뒤 다시 띄우세요.": "to download it, then restart.",
+  "컷이 준비되면 여기에서 재생할 수 있어요.": "The cut will play here when it's ready.",
+  "아직 컷이 없어요": "No cuts yet",
+  "오른쪽에 다시 해 달라고 적어 보세요.": "Ask for another try in the panel on the right.",
+  // Server chat messages
+  "준비 중": "Preparing",
+  "원본에서 0.5초마다 화면을 뽑는 중": "Extracting a frame every 0.5 s",
+  "의견 반영해서 컷 고치는 중": "Revising cuts with your feedback",
+  "AI가 원본을 보고 쓸 구간을 고르는 중": "AI is choosing moments from the source",
+  "편집 화면용 가벼운 영상(프록시) 만드는 중": "Making a lightweight proxy for the editor",
+  "FilmCraft 타임라인에 올리는 중": "Placing cuts on the FilmCraft timeline",
+  "의견 반영해서 자막 고치는 중": "Revising captions with your feedback",
+  "AI가 완성본을 보고 자막 쓰는 중": "AI is writing captions",
+  "최종 영상 렌더링 중": "Rendering the final video",
+  "선택한 대상을 추적하는 중": "Tracking the selected target",
+  "컷을 새로 고르면 편집 화면에서 직접 고친 내용은 사라져요.": "Choosing new cuts discards edits you made in the timeline editor.",
+  "편집 화면용 프록시를 붙였어요. 이제 편집 화면이 가볍게 돌아요.": "Proxy attached. The timeline editor should run smoothly now.",
+  "완성했어요. 아래에서 보고 받을 수 있어요. 더 고칠 게 있으면 말해 주세요.": "Done! Watch and download it below. Tell me if you'd like any changes.",
+  "좋아요, 자막 넣어 주세요": "Looks good, add captions.",
+  "좋아요, 영상으로 뽑아 주세요": "Looks good, render the video.",
+  "컷이 그대로라 자막도 그대로 뒀어요. 고칠 점을 말해 주세요.": "The cuts haven't changed, so the captions are unchanged too. Tell me what to change.",
+  "컷 단계로 돌아왔어요. 컷을 다시 고치면 자막은 새로 씁니다.": "Back at the cut step. Changing cuts will rewrite the captions.",
+  "편집 화면에서 고친 내용을 저장했어요. 영상 뽑기에 그대로 반영돼요.": "Timeline edits saved. They'll be used when you render.",
+  "타임라인 편집에서 컷과 자막을 바꾸거나 바로 MP4로 저장해 보세요. 채팅으로 수정하려면 모델을 선택해 주세요.": "Change cuts and captions in Edit timeline, or render an MP4 right away. To edit by chat, choose a model.",
+  // Timeline editor (FilmCraft)
+  "FilmCraft 여는 중": "Opening FilmCraft",
+  "자막 폰트 넣는 중": "Loading caption fonts",
+  "편집 프로젝트가 아직 열리지 않아서 저장하지 않았어요.": "Not saved: the editing project hasn't opened yet.",
+  "편집 화면에 저장하지 않은 변경이 있어요. 위의 '편집 저장'을 누른 뒤 다시 해 주세요.": "You have unsaved timeline edits. Choose 'Save edits' above, then try again.",
+  "미리보기가 열린 뒤 자막 위치를 눌러 주세요.": "Open the preview first, then choose Caption position.",
+  "미리보기가 바뀌었어요. 다시 시도해 주세요.": "The preview changed. Please try again.",
+  "이 장면에는 옮길 자막이 없어요. 자막이 보이는 곳에서 눌러 주세요.": "No captions to move here. Pause where a caption is visible.",
+  // Tracking reaction caption dialog
+  "시작 시점": "Start time",
+  "따라갈 대상 선택. 방향키로 위치를 조절할 수 있어요.": "Choose the target to follow. Use the arrow keys to adjust.",
+  "선택한 시점의 편집 화면": "Frame at the selected time",
+  "반응 자막": "Reaction caption",
+  "예: 말랑!": "e.g. Boing!",
+  "표시 시간": "Duration",
+  "닫기": "Close",
+  "추적해서 추가": "Track and add",
+  "장면을 불러오는 중…": "Loading frame…",
+  "따라갈 대상에서 윤곽이나 무늬가 뚜렷한 곳을 눌러 주세요.": "Click a spot on the target with a clear edge or pattern.",
+  "대상을 선택했어요. 자막을 적고 추가해 주세요.": "Target selected. Type a caption and add it.",
+  // Model menu
+  "연결 방식 목록으로": "Back to connections",
+  "모델": "Model",
+  "추론 수준": "Reasoning effort",
+  "API 키": "API key",
+  "API 공급자": "API provider",
+  "모델 사용": "Use model",
+  "API 키 적용": "Apply API key",
+  "모델 기본값": "Model default",
+  "낮음": "Low",
+  "보통": "Medium",
+  "높음": "High",
+  "매우 높음": "Very high",
+  "공급자 선택": "Choose provider",
+  "이 프로젝트의 모델 설정": "Model for this project",
+  "새 프로젝트의 기본 모델 설정": "Default model for new projects",
+  "이 키를 발급한 공급자를 선택해 주세요.": "Choose the provider that issued this key.",
+  "키 설정됨 · 첫 편집에서 유효성을 확인해요.": "Key set · It's verified on your first edit.",
+  "입력한 키는 앱을 종료하면 지워져요.": "Keys are cleared when the app quits.",
+  "로그인 상태 확인 중…": "Checking sign-in…",
+  "브라우저에서 로그인": "Sign in with browser",
+  "공식 도구 설치": "Install official CLI",
+  "이 Mac에 로그인되어 있어요.": "Signed in on this Mac.",
+  "브라우저에서 로그인을 마쳐 주세요.": "Finish signing in in your browser.",
+  "공식 도구를 설치하고 있어요.": "Installing the official CLI…",
+  "연결을 완료하지 못했어요. 다시 시도해 주세요.": "Couldn't connect. Please try again.",
+  "계정 로그인이 필요해요.": "Sign-in required.",
+  "이 Mac에 연결 도구를 설치해 주세요.": "Install the connection CLI on this Mac.",
+  "Claude 연결": "Claude",
+  "GPT 연결": "ChatGPT",
+  "API로 사용하기": "API key",
+  "Claude Code 기본 모델": "Claude Code default",
+  "Codex 기본 모델": "Codex default",
+  // Server errors
+  "아직 작업 중이에요": "Still working on it.",
+  "같은 이름의 프로젝트가 있어요": "A project with this name already exists.",
+  "파일 이름이 이상해요": "Invalid file name.",
+  "원본 영상을 먼저 올려 주세요": "Upload a gameplay recording first.",
+  "편집 형식은 영어 로블록스 프리셋에서 골라 주세요.": "Formats are only available with the English Roblox preset.",
+  "AI 연결을 먼저 완료해 주세요.": "Finish connecting an AI model first.",
+  "작업이 끝난 뒤 AI 연결을 바꿔 주세요.": "Change the AI connection after the current job finishes.",
+  "내용이 비었어요": "The message is empty.",
+  "컷이 아직 없어요": "No cuts yet.",
+  "이 단계에서는 넘어갈 곳이 없어요": "There's no next step from here.",
+  "이미 컷 단계예요": "Already at the cut step.",
+  "아직 편집 프로젝트가 없어요": "No editing project yet.",
+  "작업 중에는 저장할 수 없어요": "Can't save while a job is running.",
+  "FilmCraft 프로젝트 파일이 아니에요": "Not a FilmCraft project file.",
+  "시퀀스가 없는 프로젝트라 저장하지 않았어요": "Not saved: the project has no sequence.",
+  "자막 단계의 작업이 끝난 뒤 다시 열어 주세요.": "Reopen after the caption step finishes.",
+  "영상 길이 안에서 시작 시간을 선택해 주세요.": "Choose a start time within the video.",
+  "프로젝트가 바뀌었어요. 장면을 다시 열어 주세요.": "The project changed. Reopen the frame.",
+  "프로젝트가 바뀌었어요. 장면을 다시 선택해 주세요.": "The project changed. Choose the frame again.",
+  "장면을 다시 열고 대상을 선택해 주세요.": "Reopen the frame and choose a target.",
+  "반응 자막을 한 줄로 적어 주세요.": "Write the reaction caption on one line.",
+  "자막 작업이 끝난 뒤 다시 시도해 주세요.": "Try again after the caption step finishes.",
+  "편집 프로젝트가 없어요.": "No editing project.",
+  "이 장면의 미리보기를 만들지 못했어요. 다른 장면에서 다시 시도해 주세요.": "Couldn't preview this frame. Try another point in the video.",
+  "편집 내용이 바뀌었어요. 미리보기를 다시 열어 주세요.": "The edit changed. Reopen the preview.",
+  "편집 내용이 바뀌었어요. 최신 미리보기를 열어 주세요.": "The edit changed. Open the latest preview.",
+  "컷 편집이 끝난 뒤 미리보기를 열어 주세요.": "Open the preview after the cut step finishes.",
+  "이 장면에 옮길 자막이 없어요.": "No captions to move in this frame.",
+  "이 장면의 글자 위치를 읽지 못했어요. 다른 재생 위치에서 다시 시도해 주세요.": "Couldn't read caption positions here. Try another point in the video.",
+  "원본 영상을 다시 연결해 주세요.": "Reconnect the source video.",
+  "화면 가장자리에서 조금 안쪽을 선택해 주세요.": "Choose a spot a little further from the edge.",
+  "대상을 충분히 추적하지 못했어요. 윤곽이나 무늬가 뚜렷한 곳을 선택해 주세요.": "Couldn't track the target. Choose a spot with a clear edge or pattern.",
+  "컷이 끝나기 최소 0.3초 전에 시작점을 잡아 주세요.": "Start at least 0.3 s before the cut ends.",
+  "AI 연결 설정을 확인해 주세요.": "Check your AI connection settings.",
+  "AI 연결 방식을 선택해 주세요.": "Choose how to connect to AI.",
+  "이미지를 지원하는 API 모델 ID를 입력해 주세요.": "Enter an API model ID that supports images.",
+  "지원하는 모델과 추론 수준을 선택해 주세요.": "Choose a supported model and reasoning effort.",
+  "지원하는 API 제공자를 선택해 주세요.": "Choose a supported API provider.",
+  "AI 연결 방식을 선택하고 연결을 완료해 주세요.": "Choose an AI connection and finish connecting.",
+  "선택한 AI 연결을 먼저 완료해 주세요.": "Finish the selected AI connection first.",
+  "지원하지 않는 AI 연결입니다.": "Unsupported AI connection.",
+  "키 형식을 확인해 주세요.": "Check the key format.",
+  "API 키 발급처와 선택한 공급자가 달라요.": "This key belongs to a different provider than the one selected.",
+  "지원하지 않는 연결 작업입니다.": "Unsupported connection action.",
+  "먼저 공식 연결 도구를 설치해 주세요.": "Install the official CLI first.",
+  "연결 작업이 진행 중입니다.": "A connection task is already running.",
+  "지원하지 않는 API 공급자예요.": "Unsupported API provider.",
+  "사용할 API 모델 ID를 입력해 주세요.": "Enter the API model ID to use.",
+  "DeepSeek 영상 분석에는 이미지 입력을 지원하는 deepseek-flash를 선택해 주세요.": "For DeepSeek, choose deepseek-flash, which supports image input.",
+  "이 모델은 이미지 입력을 지원하지 않아 영상 분석에 사용할 수 없어요. 이미지 입력 모델을 선택해 주세요.": "This model doesn't accept images, so it can't analyze video. Choose a model with image input.",
+  "API 키 형식이 올바르지 않아요.": "The API key format is invalid.",
+  "지원하지 않는 연결 방식이에요.": "Unsupported connection type.",
+  "영상 프레임 시트가 없어요. 영상 분석을 다시 시작해 주세요.": "Frame sheets are missing. Start the analysis again.",
+  "영상이 너무 길어요. 더 짧은 원본으로 다시 시도해 주세요.": "The video is too long. Try a shorter recording.",
+  "AI 응답 시간이 초과됐어요. 잠시 후 다시 시도해 주세요.": "The AI timed out. Please try again in a moment.",
+  "AI 실행 파일을 열 수 없어요. 연결 설정을 확인해 주세요.": "Couldn't launch the AI CLI. Check your connection settings.",
+  "Claude Code가 설치되지 않았어요. AI 연결 화면에서 설치해 주세요.": "Claude Code isn't installed. Install it from the model menu.",
+  "Claude 요청에 실패했어요. 로그인과 사용량을 확인해 주세요.": "The Claude request failed. Check your sign-in and usage.",
+  "Claude 응답을 읽지 못했어요. 다시 요청해 주세요.": "Couldn't read Claude's response. Please try again.",
+  "Codex가 설치되지 않았어요. GPT 연결 화면에서 설치해 주세요.": "Codex isn't installed. Install it from the model menu.",
+  "GPT 요청에 실패했어요. Codex 로그인과 사용량을 확인해 주세요.": "The GPT request failed. Check your Codex sign-in and usage.",
+};
+
+const en = (s) => trText(s, "ui");
+// Whole strings with values in them.
+const PATTERNS = [
+  [/^자막 이동: (.*)$/s, "Move caption: $1"],
+  [/^원본 불러오는 중 (\d+)\/(\d+)$/, "Loading source $1/$2"],
+  [/^원본 (\d+)개를 찾지 못했어요$/, "Couldn't find $1 source file(s)"],
+  [/^프로젝트를 못 받았어요 \((\d+)\)$/, "Couldn't load the project ($1)"],
+  [/^저장 실패 \((\d+)\)$/, "Save failed ($1)"],
+  [/^요청 실패 \((\d+)\)$/, "Request failed ($1)"],
+  [/^업로드 실패 \((\d+)\)$/, "Upload failed ($1)"],
+  [/^올리는 중 (\d+)\/(\d+) · (\d+)%$/, "Uploading $1/$2 · $3%"],
+  [/^FilmCraft에 열지 못했어요: (.*)$/s, (_, e) => "Couldn't open in FilmCraft: " + en(e)],
+  [/^FilmCraft를 띄우지 못했어요: (.*)$/s, (_, e) => "Couldn't start FilmCraft: " + en(e)],
+  [/^저장하지 못했어요: (.*)$/s, (_, e) => "Couldn't save: " + en(e)],
+  [/^오류가 났어요: (.*)$/s, (_, e) => "Something went wrong: " + en(e)],
+  [/^MP4 저장에 실패했어요\. 저장된 컷과 자막으로 다시 시도할 수 있어요\. \((.*)\)$/s, (_, e) => `Saving the MP4 failed. You can retry with the saved cuts and captions. (${en(e)})`],
+  [/^편집 화면용 프록시를 만들지 못했어요\. 편집 화면이 느릴 수 있어요\. \((.*)\)$/s, "Couldn't make a proxy, so the timeline editor may be slow. ($1)"],
+  [/^컷 (\d+)개로 ([\d.]+)초 영상을 만들었어요\.$/, "Made a $2-second video from $1 cuts."],
+  [/^자막 (\d+)개를 넣었어요\.$/, "Added $1 captions."],
+  [/^‘(.*)’ 반응 자막이 ([\d.]+)초부터 ([\d.]+)초 동안 대상을 따라가요\.$/s, "‘$1’ follows the target for $3 s starting at $2 s."],
+  [/^프로젝트 없음: (.*)$/s, "Project not found: $1"],
+  [/^영상을 읽지 못했어요: (.*)$/s, "Couldn't read the video: $1"],
+  [/^아직 (.+)이 없어요$/, (_, x) => `No ${en(x).toLowerCase()} yet`],
+  [/^(\d+)초$/, "$1 s"],
+  [/^([\d.]+)초$/, "$1 s"],
+];
+
+// Pieces inside longer UI lines (status lines, summaries, option labels). Not applied to chat text.
+const PHRASES = Object.entries({
+  "(한 번 다시 고쳤는데도)": "(even after one retry)",
+  "(한 번 다시 고침)": "(after one retry)",
+  "자막 스타일 ": "caption style ",
+  "로블록스 영어 릴스. 조회수 높은 영어 계정 10곳·119개 릴스의 자막 밀도와 실제 문장 조사(2026-12) 반영": "English Roblox reels, based on 119 reels from 10 high-view accounts",
+  "로블록스 한국어 릴스. 2026-11 인스타 릴스 조사(같은 계정 안 비교 26계정·369개) 반영": "Korean Roblox reels, based on 369 reels from 26 accounts",
+  "짧은 컷으로 재구성": "Rebuild with short cuts",
+  "원본 흐름 유지": "Keep original flow",
+  "10~20초마다 장면 전환": "Scene change every 10–20 s",
+  "흐름대로 3~8초마다": "Follow the flow, every 3–8 s",
+  "가운데+흐린 배경": "Centered + blurred background",
+  "가운데+검은 여백": "Centered + black bars",
+  "짧은 컷": "Short cuts",
+  "꽉 채움": "Fill",
+  "귀여움": "Cute", "박력": "Punchy", "깔끔": "Clean",
+  "낮음": "Low", "매우 높음": "Very high", "높음": "High", "보통": "Medium",
+  "모델 선택": "Choose model",
+  "Claude Code 기본 모델": "Claude Code default",
+  "Codex 기본 모델": "Codex default",
+}).sort((a, b) => b[0].length - a[0].length);
+const UNITS = [
+  [/자동 검사에서 남은 문제 (\d+)개/g, (_, n) => `${n} issue${n === "1" ? "" : "s"} left after automatic checks`],
+  [/(\d+)분 (\d+)초/g, "$1m $2s"],
+  [/(\d+)초 걸림/g, "took $1s"],
+  [/컷 (\d+)개/g, (_, n) => `${n} cut${n === "1" ? "" : "s"}`],
+  [/자막 (\d+)개/g, (_, n) => `${n} caption${n === "1" ? "" : "s"}`],
+  [/완성 ([\d.]+)초/g, "final $1s"],
+  [/([\d.~]+)초/g, "$1s"],
+];
+
+const HANGUL = /[가-힣]/;
+// mode "ui": exact, patterns, then phrases. mode "exact": exact and patterns only (chat text that may be AI-written).
+function trText(s, mode) {
+  if (LANG !== "en" || !s || !HANGUL.test(s)) return s;
+  const k = s.trim();
+  let out = EN[k];
+  if (out == null) {
+    for (const [re, rep] of PATTERNS) if (re.test(k)) { out = k.replace(re, rep); break; }
+  }
+  if (out == null && mode === "ui") {
+    out = k;
+    for (const [a, b] of PHRASES) out = out.split(a).join(b);
+    for (const [re, rep] of UNITS) out = out.replace(re, rep);
+  }
+  return out == null || out === k ? s : s.replace(k, out);
+}
+
+const ATTRS = ["placeholder", "aria-label", "title", "alt"];
+function trNode(n) {
+  if (n.nodeType === 3) {
+    const el = n.parentElement;
+    if (!el || el.closest("script,style,textarea,code,[data-i18n=off]")) return;
+    const t = trText(n.data, el.closest("[data-i18n=exact]") ? "exact" : "ui");
+    if (t !== n.data) n.data = t;
+    return;
+  }
+  if (n.nodeType !== 1 || n.closest("[data-i18n=off]")) return;
+  for (const a of ATTRS) {
+    const v = n.getAttribute(a);
+    if (v) { const t = trText(v, "ui"); if (t !== v) n.setAttribute(a, t); }
+  }
+  for (const c of n.childNodes) trNode(c);
+}
+
+if (LANG === "en") {
+  trNode(document.body);
+  new MutationObserver((list) => {
+    for (const m of list) {
+      if (m.type === "characterData") trNode(m.target);
+      else if (m.type === "attributes") trNode(m.target);
+      else m.addedNodes.forEach(trNode);
+    }
+  }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  // Textarea placeholders with line breaks and <output> values are set as properties, so check them on change too.
+}
+
+function setLang(lang) {
+  try { localStorage.setItem("sceneit.lang", lang); } catch {}
+  const u = new URL(location.href);
+  u.searchParams.delete("lang");
+  location.replace(u);
+}
+</script>
+<script>
 const $ = (id) => document.getElementById(id);
 const enc = encodeURIComponent;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -285,7 +657,7 @@ async function api(path, opts = {}) {
 async function loadList() {
   const j = await api("/api/projects");
   $("proj").innerHTML = `<option value="">프로젝트 고르기</option>` +
-    j.projects.map((p) => `<option value="${esc(p.name)}">${esc(p.name)}</option>`).join("");
+    j.projects.map((p) => `<option value="${esc(p.name)}" data-i18n="off">${esc(p.name)}</option>`).join("");
   $("proj").value = cur || "";
   return j;
 }
@@ -354,32 +726,32 @@ function checksHtml(c) {
   if (!c) return "";
   const p = c.problems || [];
   if (!p.length) return `<div class="meta">자동 검사 통과${c.retried ? " (한 번 다시 고침)" : ""}</div>`;
-  return `<div class="meta warn">자동 검사에서 남은 문제 ${p.length}개${c.retried ? " (한 번 다시 고쳤는데도)" : ""}:<br>${p.map(esc).join("<br>")}</div>`;
+  return `<div class="meta warn">자동 검사에서 남은 문제 ${p.length}개${c.retried ? " (한 번 다시 고쳤는데도)" : ""}:<br><span data-i18n="off">${p.map(esc).join("<br>")}</span></div>`;
 }
 
 function msgHtml(m) {
   const d = m.data || {};
-  if (m.role === "note") return `<div class="msg note">${esc(m.text)}</div>`;
-  if (m.role === "error") return `<div class="msg error">${esc(m.text)}</div>`;
+  if (m.role === "note") return `<div class="msg note"><span data-i18n="exact">${esc(m.text)}</span></div>`;
+  if (m.role === "error") return `<div class="msg error"><span data-i18n="exact">${esc(m.text)}</span></div>`;
   if (m.role === "user") {
     const extra = m.kind === "start"
       ? `<div class="meta">${d.preset ? esc(d.preset) + " · " : ""}${esc(d.files)} · ${esc(CUT[d.cut] || d.cut)} · ${d.layout === "fit" && d.frame === "black" ? "가운데+검은 여백" : LAYOUT[d.layout] || d.layout} · ${esc(d.length)}초</div>` : "";
-    return `<div class="msg user">${esc(m.text)}${extra}</div>`;
+    return `<div class="msg user"><span data-i18n="exact">${esc(m.text)}</span>${extra}</div>`;
   }
   let card = "";
   if (m.kind === "cut") {
     const multi = d.cuts.some((c) => c.src > 0);
     card = `<div class="card">${d.cuts.map((c) =>
-      `<div class="row" title="${esc(c.why)}"><span class="t">${multi ? "v" + c.src + " " : ""}${fmt(c.t0)}–${fmt(c.t1)}</span><span>${esc(c.scene)}</span></div>`).join("")}
+      `<div class="row" title="${esc(c.why)}" data-i18n="off"><span class="t">${multi ? "v" + c.src + " " : ""}${fmt(c.t0)}–${fmt(c.t1)}</span><span>${esc(c.scene)}</span></div>`).join("")}
       <div class="meta">컷 ${d.cuts.length}개 · 완성 ${fmt(d.duration)}초${d.look ? " · 자막 스타일 " + esc(d.look) : ""} · ${cost(d)}</div>${checksHtml(d.checks)}</div>`;
   } else if (m.kind === "subs") {
     card = `<div class="card">${d.subs.map((s) =>
-      `<div class="row"><span class="t">${fmt(s.t0)}–${fmt(s.t1)}</span><span>${ROLE[s.role] ? `<span class="tag">${ROLE[s.role]}</span>` : ""}${hl(s.text)}</span></div>`).join("")}
+      `<div class="row"><span class="t">${fmt(s.t0)}–${fmt(s.t1)}</span><span>${ROLE[s.role] ? `<span class="tag">${ROLE[s.role]}</span>` : ""}<span data-i18n="off">${hl(s.text)}</span></span></div>`).join("")}
       <div class="meta">자막 ${d.subs.length}개 · ${cost(d)}</div>${checksHtml(d.checks)}
-      ${d.caption ? `<div class="meta">인스타 설명란</div><div class="capbox">${esc(d.caption)}</div>` : ""}</div>`;
+      ${d.caption ? `<div class="meta">인스타 설명란</div><div class="capbox" data-i18n="off">${esc(d.caption)}</div>` : ""}</div>`;
 
   }
-  return `<div class="msg ai">${esc(m.text)}${card}</div>`;
+  return `<div class="msg ai"><span data-i18n="exact">${esc(m.text)}</span>${card}</div>`;
 }
 
 function draw() {
@@ -393,7 +765,7 @@ function draw() {
   const fresh = st.chat.length > drawn;
   for (const m of st.chat.slice(drawn)) log.insertAdjacentHTML("beforeend", msgHtml(m));
   drawn = st.chat.length;
-  if (st.busy) log.insertAdjacentHTML("beforeend", `<div class="busy"><div class="spin"></div><span>${esc(st.progress)} · <span id="elapsed">${since()}</span></span></div>`);
+  if (st.busy) log.insertAdjacentHTML("beforeend", `<div class="busy"><div class="spin"></div><span><span>${esc(st.progress)}</span> · <span id="elapsed">${since()}</span></span></div>`);
   if (nearBottom || fresh) log.scrollTop = log.scrollHeight;
 
   const acts = [];
@@ -1181,6 +1553,9 @@ Promise.all([api("/api/connections/default"),api("/api/connections/options")]).t
   defaultChoice = selection; catalog = options.providers; updateChip();
 }).catch(e => fmsg(e.message, true));
 fromHash();
+$("langBtn").textContent = LANG === "en" ? "한국어" : "English";
+$("langBtn").title = LANG === "en" ? "한국어로 보기" : "Switch to English";
+$("langBtn").onclick = () => setLang(LANG === "en" ? "ko" : "en");
 </script>
 </body>
 </html>

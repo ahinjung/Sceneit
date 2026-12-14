@@ -1,11 +1,15 @@
 import Cocoa
 
+// Korean on Korean systems, English everywhere else.
+let korean = Locale.preferredLanguages.first?.hasPrefix("ko") ?? false
+func L(_ ko: String, _ en: String) -> String { korean ? ko : en }
+
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let server = Process()
     private var timer: Timer?
     private var editorURL: URL?
     private var attempts = 0
-    private let status = NSTextField(labelWithString: "편집 화면을 여는 중입니다…")
+    private let status = NSTextField(labelWithString: L("편집 화면을 여는 중입니다…", "Opening the editor…"))
     private var window: NSWindow!
     private var readyFile: URL!
     private var logFile: URL!
@@ -15,7 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = NSMenu()
         let item = NSMenuItem()
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "Sceneit 종료", action: #selector(quit), keyEquivalent: "q")
+        appMenu.addItem(withTitle: L("Sceneit 종료", "Quit Sceneit"), action: #selector(quit), keyEquivalent: "q")
         item.submenu = appMenu
         menu.addItem(item)
         NSApp.mainMenu = menu
@@ -27,11 +31,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         status.frame = NSRect(x: 24, y: 80, width: 385, height: 90)
         status.maximumNumberOfLines = 4
         window.contentView?.addSubview(status)
-        let openButton = NSButton(title: "편집 화면 열기", target: self, action: #selector(openEditor))
+        let openButton = NSButton(title: L("편집 화면 열기", "Open Editor"), target: self, action: #selector(openEditor))
         openButton.frame = NSRect(x: 20, y: 25, width: 160, height: 32)
         openButton.bezelStyle = .rounded
         window.contentView?.addSubview(openButton)
-        let quitButton = NSButton(title: "종료", target: self, action: #selector(quit))
+        let quitButton = NSButton(title: L("종료", "Quit"), target: self, action: #selector(quit))
         quitButton.frame = NSRect(x: 310, y: 25, width: 95, height: 32)
         quitButton.bezelStyle = .rounded
         window.contentView?.addSubview(quitButton)
@@ -66,7 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             server.terminationHandler = { [weak self] _ in
                 DispatchQueue.main.async {
                     guard let self = self, !self.quitting else { return }
-                    self.fail("편집 서버가 종료됐습니다.")
+                    self.fail(L("편집 서버가 종료됐습니다.", "The editor server stopped."))
                 }
             }
             try server.run()
@@ -74,7 +78,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.checkReady()
             }
         } catch {
-            fail("편집 서버를 시작하지 못했습니다. \(error.localizedDescription)")
+            fail(L("편집 서버를 시작하지 못했습니다.", "Couldn't start the editor server.") + " \(error.localizedDescription)")
         }
     }
 
@@ -84,11 +88,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
            let url = URL(string: value), url.host == "127.0.0.1" {
             timer?.invalidate()
             editorURL = url
-            status.stringValue = "브라우저에서 편집할 수 있습니다.\n작업을 마치면 Sceneit을 종료하세요.\n재실행 후 예전 탭에서 연결 오류가 뜨면 ‘편집 화면 열기’를 누르세요."
+            status.stringValue = L("브라우저에서 편집할 수 있습니다.\n작업을 마치면 Sceneit을 종료하세요.\n재실행 후 예전 탭에서 연결 오류가 뜨면 ‘편집 화면 열기’를 누르세요.",
+                                  "The editor is open in your browser.\nQuit Sceneit when you're done.\nIf an old tab shows a connection error after a restart, choose ‘Open Editor’.")
             openEditor()
         } else if attempts > 400 {
             timer?.invalidate()
-            fail("편집 화면을 여는 데 시간이 너무 오래 걸립니다.")
+            fail(L("편집 화면을 여는 데 시간이 너무 오래 걸립니다.", "The editor is taking too long to open."))
         }
     }
 
@@ -97,9 +102,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         status.stringValue = message
         let alert = NSAlert()
         alert.messageText = message
-        alert.informativeText = "다시 실행해 주세요. 문제가 반복되면 app.log를 확인하세요."
-        alert.addButton(withTitle: "확인")
-        if logFile != nil { alert.addButton(withTitle: "로그 위치 보기") }
+        alert.informativeText = L("다시 실행해 주세요. 문제가 반복되면 app.log를 확인하세요.", "Please open Sceneit again. If this keeps happening, check app.log.")
+        alert.addButton(withTitle: L("확인", "OK"))
+        if logFile != nil { alert.addButton(withTitle: L("로그 위치 보기", "Show Log")) }
         if alert.runModal() == .alertSecondButtonReturn {
             NSWorkspace.shared.activateFileViewerSelecting([logFile])
         }
