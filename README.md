@@ -1,26 +1,74 @@
+<div align="center">
+
 # Sceneit
 
-[한국어](README.ko.md) · [Instagram](https://www.instagram.com/sceneit.shorts/)
+**Turn raw Roblox gameplay into a captioned vertical short with one line of prompt.**
 
-Sceneit is an open-source editor for Roblox shorts. Give it a gameplay recording and a one-line prompt. It picks clips, adds English or Korean captions, and lets you fine-tune the result in your browser before exporting a vertical MP4.
+[![Release](https://img.shields.io/github/v/release/penguin-in-forest/Sceneit?include_prereleases&label=release)](https://github.com/penguin-in-forest/Sceneit/releases)
+[![macOS 14+ · Apple Silicon](https://img.shields.io/badge/macOS-14%2B%20·%20Apple%20Silicon-black?logo=apple)](#download-for-mac)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](#run-from-source)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+[**Download for Mac**](https://github.com/penguin-in-forest/Sceneit/releases/download/v0.1.0-macos.3/Sceneit-macos-arm64.zip) · [한국어](README.ko.md) · [Instagram](https://www.instagram.com/sceneit.shorts/) · [Benchmark](docs/benchmark.md)
+
+<a href="https://github.com/penguin-in-forest/Sceneit/releases/download/v0.1.0-macos.2/Sceneit-Chihuahua-KO-EN.mp4">
+  <img src="docs/demo/chihuahua-moment.jpg" width="560" alt="The same Roblox clip edited by Sceneit with the Korean and English presets, side by side">
+</a>
+
+<sub>▶ Click to watch the 7-second Korean vs. English comparison</sub>
+
+</div>
+
+---
+
+Sceneit is an open-source AI editor for Roblox shorts. Drop in a gameplay recording, describe the scene in one sentence, and Sceneit picks the clips, writes English or Korean captions in the style of real viral reels, and hands you a timeline you can fine-tune in the browser before exporting a 1080 × 1920 MP4.
+
+> **~92 seconds, ~$0.43.** In our [benchmark run](docs/benchmark.md), a 28-second raw clip became a finished 21-second short with 6 cuts and 45 caption cards, from new project to saved MP4, on an M1 Pro.
+
+## Highlights
+
+- **One-line prompt → finished short.** AI chooses the moments, the cut rhythm, the caption font set, and the copy.
+- **Presets built from real data.** `roblox_en` reflects 119 reels from 10 high-view English accounts; `roblox_ko` reflects 369 reels from 26 Korean accounts. Six formats: game intro, single moment, steps, comparison, creator message, first-person story.
+- **Self-checking output.** Every draft is checked against the preset's rules (length, cut rhythm, caption coverage, tone). If it fails, the model gets the list of problems and one more try, and Sceneit keeps the better result.
+- **Sound-aware cuts.** Cut boundaries snap away from the middle of speech and sound effects, so clips never end mid-word.
+- **Human in the loop.** Review cuts before captions, drag captions in the preview, add reaction captions that follow a point on screen, and re-render without losing manual edits.
+- **Bring your own model.** Works with Claude Code, Codex (ChatGPT), or an API key. A no-login sample project lets you try the editor with no account at all.
+- **Native Mac app.** Signed and notarized by Apple. Unzip and double-click.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[🎮 Gameplay MP4<br/>+ one-line prompt] --> B[Frame sheets<br/>every 0.5 s]
+    A --> S[Sound analysis<br/>loud moments · speech]
+    B --> C[AI picks cuts<br/>& format]
+    S --> C
+    C --> K{Preset<br/>rule check}
+    K -- issues --> C
+    K -- ok --> D[AI writes<br/>captions]
+    D --> E[✋ Review & edit<br/>in browser]
+    E --> F[FilmCraft render<br/>1080 × 1920 MP4]
+```
+
+1. **See.** Sceneit samples a frame every 0.5 seconds and tiles them into contact sheets the model can read at a glance.
+2. **Listen.** It measures loud moments locally and, if a speech API key is set, transcribes speech with word timings.
+3. **Cut.** The model picks the moments and the editing format; cuts are placed directly on a vertical FilmCraft timeline, with no intermediate files.
+4. **Caption.** The model writes captions in the preset's tone, which are then rule-checked and laid out as styled caption tracks.
+5. **Render.** [FilmCraft](https://github.com/storytold/filmcraft) renders the final H.264 MP4. There's no ffmpeg dependency.
 
 ## Download for Mac
 
-[Download Sceneit for Mac (.zip)](https://github.com/penguin-in-forest/Sceneit/releases/download/v0.1.0-macos.3/Sceneit-macos-arm64.zip)
+[**Download Sceneit for Mac (.zip)**](https://github.com/penguin-in-forest/Sceneit/releases/download/v0.1.0-macos.3/Sceneit-macos-arm64.zip): Apple Silicon, macOS 14 or later.
 
-Requires an Apple Silicon Mac and macOS 14 or later. The app is signed with Developer ID and notarized by Apple. Unzip the download and double-click `Sceneit.app` to open the browser editor. The editor menus are in Korean, so the steps below include the labels you'll see.
+Unzip and double-click `Sceneit.app` to open the browser editor. The editor menus are in Korean, so the steps below include the labels you'll see.
 
-1. Choose **로그인 없이 샘플 편집해 보기** to open a sample with cuts and captions. It works without an account or API key.
-2. Adjust the timeline if you like, then choose **편집 저장** to save your changes.
+1. Choose **로그인 없이 샘플 편집해 보기** to open a sample with cuts and captions. No account or API key needed.
+2. Adjust the timeline if you like, then choose **편집 저장** to save.
 3. Choose **좋아요, 영상 뽑기** to render, then **MP4 받기** to download your 1080 × 1920 MP4.
-
-[![A Roblox Chihuahua short edited with the Korean and English One Moment presets](docs/demo/chihuahua-moment.jpg)](https://github.com/penguin-in-forest/Sceneit/releases/download/v0.1.0-macos.2/Sceneit-Chihuahua-KO-EN.mp4)
-
-[Watch the 7-second Korean and English comparison](https://github.com/penguin-in-forest/Sceneit/releases/download/v0.1.0-macos.2/Sceneit-Chihuahua-KO-EN.mp4)
 
 ## Edit your own footage
 
-### Connect a model
+### 1. Connect a model
 
 Open **모델 선택** in the top bar and choose a connection.
 
@@ -32,20 +80,25 @@ Open **모델 선택** in the top bar and choose a connection.
 
 You can start CLI installation and sign-in from the connection menu. For API keys, Sceneit checks validity and model access on your first editing request. Keys entered in the editor are cleared when the app quits.
 
-### Make a short
+### 2. Make a short
 
-1. Choose **새 프로젝트**, add a gameplay recording, and describe the scene in one line. For example, “A Chihuahua tests three squishy floors in a Roblox obby.”
-2. Under **편집 옵션**, choose `roblox_en` for English captions or `roblox_ko` for Korean. Both presets can choose the format automatically or let you pick a game introduction, a single moment, steps or a comparison, a creator message, or a first-person story.
+1. Choose **새 프로젝트**, add a gameplay recording, and describe the scene in one line, e.g. *“A Chihuahua tests three squishy floors in a Roblox obby.”*
+2. Under **편집 옵션**, choose `roblox_en` for English captions or `roblox_ko` for Korean. Let the preset pick the format, or choose one yourself.
 3. Choose **시작** to generate cuts. Review the timeline, then choose **좋아요, 자막 넣기** to add captions. Use **자막 위치** to drag captions in the preview and **편집 저장** to save manual timeline edits.
 4. Render and download the MP4. If rendering fails, **렌더링 다시 시도** retries with the saved cuts and captions.
 
-During caption editing, **따라가는 반응 자막** lets you add a short reaction caption that follows a point in the video.
+During caption editing, **따라가는 반응 자막** adds a short reaction caption that follows a point in the video.
 
-AI edits send extracted frames and your prompt to the provider you selected. Requests may count toward your plan's usage or incur API charges. Regenerating captions keeps manual cuts. Regenerating cuts rebuilds the timeline. The Mac app stores projects under `~/Library/Application Support/Sceneit/work`.
+<details>
+<summary>Privacy, cost, and where files are stored</summary>
 
-## Run from source on macOS
+AI edits send extracted frames and your prompt to the provider you selected. Requests may count toward your plan's usage or incur API charges. Regenerating captions keeps manual cuts; regenerating cuts rebuilds the timeline. The Mac app stores projects under `~/Library/Application Support/Sceneit/work`.
 
-Install Git and Python 3.10 or later, then run these commands.
+</details>
+
+## Run from source
+
+Install Git and Python 3.10 or later, then run:
 
 ```sh
 git clone https://github.com/penguin-in-forest/Sceneit.git
@@ -56,18 +109,51 @@ python3 -m venv .venv
 .venv/bin/python -m sceneit_fc.app
 ```
 
-Leave the process running and open the [local editor](http://localhost:8000) in your browser. See the [FilmCraft setup script](scripts/get_filmcraft.py) for engine setup on other platforms and the [macOS packaging guide](macos/README.md) for building and signing the app.
+Leave the process running and open the [local editor](http://localhost:8000). See the [FilmCraft setup script](scripts/get_filmcraft.py) for other platforms and the [macOS packaging guide](macos/README.md) for building and signing the app.
 
-You can also edit from the command line. The CLI defaults to Claude Code. Use `--model codex:` to connect through Codex.
+Prefer the terminal? The CLI defaults to Claude Code; use `--model codex:` to connect through Codex.
 
 ```sh
-.venv/bin/python -m sceneit_fc.run all gameplay --video clip.mp4 --preset roblox_en --situation "A Chihuahua tries a Roblox obby"
+.venv/bin/python -m sceneit_fc.run all gameplay --video clip.mp4 --preset roblox_en \
+  --situation "A Chihuahua tries a Roblox obby"
 ```
 
-## Feedback and license
+## Benchmark
+
+One Roblox clip (1080 × 810, 28.5 s), `roblox_en` preset, Claude Code with Sonnet, Apple M1 Pro.
+
+| Stage | Time | Model cost |
+| --- | ---: | ---: |
+| Project setup & frame extraction | 1.35 s | none |
+| Cut selection & timeline | 31.33 s | $0.19 |
+| Caption writing | 47.27 s | $0.24 |
+| Final MP4 render | 11.91 s | none |
+| **Total** | **91.85 s** | **$0.43** |
+
+Single run; results vary with clip length, connection, and model. Full conditions and reproduction steps are in the [benchmark report (Korean)](docs/benchmark.md).
+
+## Project structure
+
+```text
+sceneit_fc/
+├── app.py           # Local web editor (FastAPI)
+├── run.py           # CLI: new → prep → plan → cut → subs → render
+├── ai.py            # Claude Code / Codex / API connections
+├── sheets.py        # Frame contact sheets the model reads
+├── sound.py         # Loud-moment detection, transcription, cut snapping
+├── presets.py       # Preset loading + rule checks with one retry
+├── timeline.py      # Builds the vertical FilmCraft timeline
+├── presets/         # roblox_en, roblox_ko: tone, rules, caption styles
+└── web/             # Browser editor UI
+macos/               # Native app wrapper, build & signing
+tests/               # unittest suite
+```
+
+## Contributing & feedback
 
 - [Report a bug or share editing feedback](https://github.com/penguin-in-forest/Sceneit/issues). Include your OS, the step you reached, and any error message.
 - [Contributing and local tests (Korean)](CONTRIBUTING.md)
-- [Benchmark and reproduction steps (Korean)](docs/benchmark.md)
 
-Sceneit code and documentation use the [MIT license](LICENSE). [FilmCraft](https://github.com/storytold/filmcraft) and [bundled fonts](sceneit_fc/assets/fonts) have their own licenses. The Wakppu demo footage and audio are shared with permission and fall outside the MIT license.
+## License
+
+Sceneit code and documentation are [MIT-licensed](LICENSE). [FilmCraft](https://github.com/storytold/filmcraft) and the [bundled fonts](sceneit_fc/assets/fonts) have their own licenses. The Wakppu demo footage and audio are shared with permission and fall outside the MIT license.
