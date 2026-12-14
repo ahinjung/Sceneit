@@ -31,9 +31,37 @@ Sceneit is an open-source AI editor for Roblox shorts. Drop in a gameplay record
 - **Presets built from real data.** `roblox_en` reflects 119 reels from 10 high-view English accounts; `roblox_ko` reflects 369 reels from 26 Korean accounts. Six formats: game intro, single moment, steps, comparison, creator message, first-person story.
 - **Self-checking output.** Every draft is checked against the preset's rules (length, cut rhythm, caption coverage, tone). If it fails, the model gets the list of problems and one more try, and Sceneit keeps the better result.
 - **Sound-aware cuts.** Cut boundaries snap away from the middle of speech and sound effects, so clips never end mid-word.
+- **Reaction captions & narration.** `roblox_ko` keeps a fixed title and adds a few short reactions timed to the moment; `roblox_en` can voice a game intro with word-by-word captions.
 - **Human in the loop.** Review cuts before captions, drag captions in the preview, add reaction captions that follow a point on screen, and re-render without losing manual edits.
 - **Bring your own model.** Works with Claude Code, Codex (ChatGPT), or an API key. A no-login sample project lets you try the editor with no account at all.
 - **Native Mac app.** Signed and notarized by Apple. Unzip and double-click.
+
+## See it in action
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/editor-new-project.jpg" alt="New project screen: source preview on the left, one-line situation and preset options on the right"></td>
+    <td width="50%"><img src="docs/images/editor-finished.jpg" alt="Finished short in the editor with captions, ready to download as MP4"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>1. Start.</b> Drop in a recording, write one line, pick a preset.</sub></td>
+    <td align="center"><sub><b>2. Finish.</b> Drag captions, tweak the timeline, download the MP4.</sub></td>
+  </tr>
+</table>
+
+### Plain prompt vs. Sceneit preset
+
+<img src="docs/images/ko-preset-comparison.jpg" alt="Three edits from a one-line request next to three edits from the Sceneit Korean preset, same Chihuahua clip">
+
+Same clip, same model, three runs each. Asked with one line, the model narrates the whole clip with 5–7 captions. The `roblox_ko` preset edits like real Korean reels instead: a fixed title and only 0–3 reaction captions.
+
+### Reactions that land on the moment
+
+<img src="docs/images/reaction-captions.jpg" alt="Three Korean shorts, each with a reaction caption at its key moment">
+
+Korean reaction captions appear exactly when something happens: flipping inside a ball track, wobbling on a ramp, players gathering again.
+
+<sub>Footage: “Track and Friends” by Tiagittos ([archive.org](https://archive.org/details/wholeseriesofgameplay), CC BY-SA 4.0) and “The First ROBLOX Video” by DannyTrex ([archive.org](https://archive.org/details/first_200903), CC0). Excerpts edited and captioned by Sceneit with original audio removed; this compilation is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
 ## How it works
 
@@ -149,10 +177,16 @@ macos/               # Native app wrapper, build & signing
 tests/               # unittest suite
 ```
 
+## Roadmap
+
+- [ ] Catch missing captions and captions that cover the action before export
+- [ ] Shareable presets: apply another creator's editing rules to your own footage
+- [ ] Presets beyond games, toward a general template-based shorts editor
+
 ## Contributing & feedback
 
 - [Report a bug or share editing feedback](https://github.com/penguin-in-forest/Sceneit/issues). Include your OS, the step you reached, and any error message.
-- [Contributing and local tests (Korean)](CONTRIBUTING.md)
+- [Contributing and local tests (Korean)](CONTRIBUTING.md): run the suite with `.venv/bin/python -m unittest discover -s tests`
 
 ## License
 
