@@ -65,18 +65,7 @@ Korean reaction captions appear exactly when something happens: flipping inside 
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A[🎮 Gameplay MP4<br/>+ one-line prompt] --> B[Frame sheets<br/>every 0.5 s]
-    A --> S[Sound analysis<br/>loud moments · speech]
-    B --> C[AI picks cuts<br/>& format]
-    S --> C
-    C --> K{Preset<br/>rule check}
-    K -- issues --> C
-    K -- ok --> D[AI writes<br/>captions]
-    D --> E[✋ Review & edit<br/>in browser]
-    E --> F[FilmCraft render<br/>1080 × 1920 MP4]
-```
+<img src="docs/images/how-it-works.svg" alt="Pipeline: see frames, listen to sound, AI cuts, AI captions, you review, render a 1080 by 1920 MP4">
 
 1. **See.** Sceneit samples a frame every 0.5 seconds and tiles them into contact sheets the model can read at a glance.
 2. **Listen.** It measures loud moments locally and, if a speech API key is set, transcribes speech with word timings.

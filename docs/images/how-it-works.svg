@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 400" width="1400" height="400">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker></defs>
+<rect width="1400" height="400" rx="20" fill="#0d1117"/>
+<text x="40" y="66" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#e6edf3">Gameplay MP4 + one-line prompt</text>
+<text x="1360" y="66" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#e6edf3" text-anchor="end">→  Captioned vertical short</text>
+<rect x="40.0" y="110" width="190.0" height="170" rx="14" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+<text x="58.0" y="148" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#7b9cff">01</text>
+<text x="58.0" y="188" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" font-weight="800" fill="#ffffff">SEE</text>
+<text x="58.0" y="226" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" fill="#c9d1d9">Frame sheets</text>
+<text x="58.0" y="252" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" fill="#8b949e">every 0.5 s</text>
+<line x1="235.0" y1="195.0" x2="259.0" y2="195.0" stroke="#8b949e" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="266.0" y="110" width="190.0" height="170" rx="14" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+<text x="284.0" y="148" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#7b9cff">02</text>
+<text x="284.0" y="188" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" font-weight="800" fill="#ffffff">LISTEN</text>
+<text x="284.0" y="226" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" fill="#c9d1d9">Loud moments</text>
+<text x="284.0" y="252" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" fill="#8b949e">&amp; speech timing</text>
+<line x1="461.0" y1="195.0" x2="485.0" y2="195.0" stroke="#8b949e" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="492.0" y="110" width="190.0" height="170" rx="14" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+<text x="510.0" y="148" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#7b9cff">03</text>
+<text x="510.0" y="188" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" font-weight="800" fill="#ffffff">CUT</text>
+<text x="510.0" y="226" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" fill="#c9d1d9">AI picks</text>
+<text x="510.0" y="252" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" fill="#8b949e">moments &amp; format</text>
+<line x1="687.0" y1="195.0" x2="711.0" y2="195.0" stroke="#8b949e" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="718.0" y="110" width="190.0" height="170" rx="14" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+<text x="736.0" y="148" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#7b9cff">04</text>
+<text x="736.0" y="188" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" font-weight="800" fill="#ffffff">CAPTION</text>
+<text x="736.0" y="226" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" fill="#c9d1d9">AI writes captions</text>
+<text x="736.0" y="252" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" fill="#8b949e">in preset tone</text>
+<line x1="913.0" y1="195.0" x2="937.0" y2="195.0" stroke="#8b949e" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="944.0" y="110" width="190.0" height="170" rx="14" fill="#1a2240" stroke="#7b9cff" stroke-width="2"/>
+<text x="962.0" y="148" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#7b9cff">YOU</text>
+<text x="962.0" y="188" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" font-weight="800" fill="#ffffff">REVIEW</text>
+<text x="962.0" y="226" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" fill="#c9d1d9">Drag captions,</text>
+<text x="962.0" y="252" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" fill="#8b949e">tweak the timeline</text>
+<line x1="1139.0" y1="195.0" x2="1163.0" y2="195.0" stroke="#8b949e" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="1170.0" y="110" width="190.0" height="170" rx="14" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+<text x="1188.0" y="148" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#7b9cff">05</text>
+<text x="1188.0" y="188" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" font-weight="800" fill="#ffffff">RENDER</text>
+<text x="1188.0" y="226" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" fill="#c9d1d9">1080 × 1920</text>
+<text x="1188.0" y="252" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" fill="#8b949e">vertical MP4</text>
+<path d="M492.0,294 L492.0,308 L908.0,308 L908.0,294" fill="none" stroke="#7b9cff" stroke-width="2.5"/>
+<text x="700.0" y="342" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#7b9cff" text-anchor="middle">Each draft is checked against the preset rules</text>
+<text x="700.0" y="368" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" fill="#7b9cff" text-anchor="middle">and regenerated once if it fails</text>
+</svg>
