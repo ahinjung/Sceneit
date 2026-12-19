@@ -9,13 +9,13 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](#run-from-source)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-[**Download for Mac**](https://github.com/penguin-in-forest/Sceneit/releases/download/v0.1.0-macos.3/Sceneit-macos-arm64.zip) · [한국어](README.ko.md) · [Instagram](https://www.instagram.com/sceneit.shorts/) · [Benchmark](docs/benchmark.md)
+[**Download for Mac**](https://github.com/penguin-in-forest/Sceneit/releases/download/v0.1.0-macos.4/Sceneit-macos-arm64.zip) · [User guide (PDF, Korean)](docs/Sceneit-Guide-KO.pdf) · [한국어](README.ko.md) · [Instagram](https://www.instagram.com/sceneit.shorts/) · [Benchmark](docs/benchmark.md)
 
 <a href="https://github.com/penguin-in-forest/Sceneit/releases/download/v0.1.0-macos.2/Sceneit-Chihuahua-KO-EN.mp4">
   <img src="docs/demo/chihuahua-moment.jpg" width="560" alt="The same Roblox clip edited by Sceneit with the Korean and English presets, side by side">
 </a>
 
-<sub>▶ Click to watch the 7-second Korean vs. English comparison</sub>
+<sub>▶ Watch the 7-second Korean vs. English example from v0.1.0-macos.2</sub>
 
 </div>
 
@@ -28,13 +28,13 @@ Sceneit is an open-source AI editor for Roblox shorts. Drop in a gameplay record
 ## Highlights
 
 - **One-line prompt → finished short.** AI chooses the moments, the cut rhythm, the caption font set, and the copy.
-- **Presets built from real data.** `roblox_en` reflects 119 reels from 10 high-view English accounts; `roblox_ko` reflects 369 reels from 26 Korean accounts. Six formats: game intro, single moment, steps, comparison, creator message, first-person story.
+- **Presets built from real data.** `roblox_en` reflects 119 reels from 10 high-view English accounts; `roblox_ko` reflects 369 reels from 26 Korean accounts. The Korean preset selects a format automatically. The English preset also offers five manual choices.
 - **Self-checking output.** Every draft is checked against the preset's rules (length, cut rhythm, caption coverage, tone). If it fails, the model gets the list of problems and one more try, and Sceneit keeps the better result.
 - **Sound-aware cuts.** Cut boundaries snap away from the middle of speech and sound effects, so clips never end mid-word.
 - **Reaction captions & narration.** `roblox_ko` keeps a fixed title and adds a few short reactions timed to the moment; `roblox_en` can voice a game intro with word-by-word captions.
 - **Human in the loop.** Review cuts before captions, drag captions in the preview, add reaction captions that follow a point on screen, and re-render without losing manual edits.
 - **Bring your own model.** Works with Claude Code, Codex (ChatGPT), or an API key. A no-login sample project lets you try the editor with no account at all.
-- **Native Mac app.** Signed and notarized by Apple. Unzip and double-click.
+- **Mac download.** Developer ID signed and notarized by Apple. Double-click to open the editor in your browser.
 
 ## See it in action
 
@@ -75,7 +75,7 @@ Korean reaction captions appear exactly when something happens: flipping inside 
 
 ## Download for Mac
 
-[**Download Sceneit for Mac (.zip)**](https://github.com/penguin-in-forest/Sceneit/releases/download/v0.1.0-macos.3/Sceneit-macos-arm64.zip): Apple Silicon, macOS 14 or later.
+[**Download Sceneit for Mac (.zip)**](https://github.com/penguin-in-forest/Sceneit/releases/download/v0.1.0-macos.4/Sceneit-macos-arm64.zip): Apple Silicon, macOS 14 or later.
 
 Unzip and double-click `Sceneit.app` to open the browser editor. The editor follows your browser language (English or Korean); switch any time with the language button in the top bar.
 
@@ -100,7 +100,7 @@ You can start CLI installation and sign-in from the connection menu. For API key
 ### 2. Make a short
 
 1. Choose **New project**, add a gameplay recording, and describe the scene in one line, e.g. *“A Chihuahua tests three squishy floors in a Roblox obby.”*
-2. Under **Editing options**, choose `roblox_en` for English captions or `roblox_ko` for Korean. Let the preset pick the format, or choose one yourself.
+2. Under **Editing options**, choose `roblox_en` for English captions or `roblox_ko` for Korean. Korean uses automatic format selection. For English, keep Auto or choose Game intro, One moment, Steps / comparison / list, Creator message, or First-person story.
 3. Choose **Start** to generate cuts. Review the timeline, then choose **Looks good, add captions**. Use **Caption position** to drag captions in the preview and **Save edits** to keep manual timeline edits.
 4. Render and download the MP4. If rendering fails, **Retry render** tries again with the saved cuts and captions.
 
