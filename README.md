@@ -176,7 +176,7 @@ tests/               # unittest suite
 ## Contributing & feedback
 
 - [Report a bug or share editing feedback](https://github.com/penguin-in-forest/Sceneit/issues). Include your OS, the step you reached, and any error message.
-- [Contributing and local tests (Korean)](CONTRIBUTING.md): run the suite with `.venv/bin/python -m unittest discover -s tests`
+- [Contributing and local tests](CONTRIBUTING.en.md) ([한국어](CONTRIBUTING.md)): run the suite with `.venv/bin/python -m unittest discover -s tests`
 
 ## License
 
